@@ -207,6 +207,23 @@ summary{cursor:pointer;font-weight:800}
 .sw{display:inline-block;width:12px;height:12px;border-radius:4px;border:1.5px solid var(--ol);margin-right:6px;vertical-align:-1px;flex:none}
 .lgday{padding:8px 0;border-top:2px dashed color-mix(in srgb,var(--ol) 20%,transparent)}
 .lgrow{display:flex;align-items:center;gap:8px;margin-top:6px;font-size:15px}
+#achpop{position:fixed;left:50%;top:12px;transform:translate(-50%,-160%);transition:transform .4s cubic-bezier(.2,1.4,.4,1);z-index:60;width:min(92vw,420px);cursor:pointer}
+#achpop.on{transform:translate(-50%,0)}
+.achc{display:flex;gap:12px;align-items:center;background:var(--yel);color:#22252b;border:3px solid var(--ol);border-radius:18px;padding:12px 14px;box-shadow:4px 4px 0 var(--ol)}
+.achc svg{width:50px;flex:none;animation:pop .6s ease-out}
+.achc small{display:block;font-weight:800;font-size:12px;color:#a35400}
+.achc b{display:block;font-size:18px;line-height:1.3}
+.achc span{display:block;font-size:13px}
+.achg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:440px){.achg{grid-template-columns:minmax(0,1fr)}}
+.achi{display:flex;gap:10px;align-items:flex-start;padding:12px;border:2.5px solid var(--ol);border-radius:16px;background:var(--card);box-shadow:3px 3px 0 var(--ol)}
+.achi.on{background:color-mix(in srgb,var(--yel) 55%,var(--card))}
+.achi.off{box-shadow:none;border-style:dashed;color:var(--mute)}
+.achi svg{width:40px;flex:none}
+.achi b{display:block;line-height:1.3}
+.achi small{display:block;font-size:13px;color:var(--mute);line-height:1.45}
+.ach-go{background:var(--sky)!important}
+.ach-go svg{width:52px;flex:none}
 </style>
 <main class="wrap" id="main"></main>
 
@@ -221,6 +238,7 @@ summary{cursor:pointer;font-weight:800}
 .dlg .mas{display:block;width:84px;margin:0 auto 8px}
 </style>
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="achpop" role="status" aria-live="polite"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -264,7 +282,7 @@ let V={view:'home',examId:null,tab:'before',edit:false,tTab:'dist',dYear:'all',d
 let T=(()=>{try{return JSON.parse(localStorage.getItem(TKEY))||null}catch(e){return null}})()||{year:fy(),grade:'',subs:[]};
 let AGG=[];
 let saveT;
-function save(quiet){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));if(!quiet)toast(tr('saved'))}catch(e){toast(tr('saveFail'))}},400)}
+function save(quiet){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,JSON.stringify(S));if(!quiet)toast(tr('saved'));checkAch()}catch(e){toast(tr('saveFail'))}},400)}
 function saveT_(){try{localStorage.setItem(TKEY,JSON.stringify(T))}catch(e){}}
 try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
 
@@ -323,6 +341,7 @@ function guide(m,mood='stand',side=''){
 }
 const I18N={
 ja:{
+"achvT": "実績", "achS": "条件を満たすと実績が解除されるよ。隠し実績もあるので探してみよう！", "achBtnS": "{a}/{b} 解除。隠し実績もあるよ", "achUnlock": "実績解除！", "achHint": "ヒント：{h}", "achGot": "{d} に解除", "achMany": "実績を {n}個 解除！", "ach": {"first_log": ["はじめの一歩", "勉強時間を初めて記録した", ""], "log_all1h": ["全教科制覇", "1つの試験で、すべての教科を1時間以上勉強した", ""], "subj10h": ["一点集中", "同じ教科を合計10時間以上勉強した", ""], "streak3": ["三日坊主卒業", "3日連続で勉強を記録した", ""], "streak7": ["1週間皆勤", "7日連続で勉強を記録した", ""], "streak14": ["継続は力なり", "14日連続で勉強を記録した", "とにかく続けてみよう…"], "day3h": ["集中デー", "1日に合計3時間以上勉強した", ""], "day5h": ["鉄人", "1日に合計5時間以上勉強した", "1日でたくさん…？"], "day5subj": ["オールラウンダー", "1日に5教科以上を勉強した", "1日でいろいろな教科を…"], "weekend": ["週末戦士", "同じ週末の土曜日と日曜日の両方に勉強した", "休みの日も…？"], "morning": ["朝活", "朝5時〜8時に勉強を記録した", "早起きは三文の徳"], "plan_all": ["計画マスター", "1つの試験で、すべての教科の目標点と勉強計画を書いた", ""], "reflect_all": ["振り返り名人", "1つの試験で、すべての教科の良かった点と反省点を書いた", ""], "goal_one": ["初めての目標達成", "目標点以上を取った教科ができた", ""], "goal_all": ["パーフェクト", "1つの試験で、すべての教科の目標を達成した", "全部そろうと…"], "avg_all": ["全教科平均超え", "1つの試験で、すべての教科が平均点以上だった", "みんなより…？"], "comeback": ["大逆転", "前回の試験より得点率が20ポイント以上上がった教科がある", "前回のくやしさを…"], "full": ["満点！", "満点を取った教科がある", "ひみつ"], "exams3": ["コツコツ記録", "点数を入れた試験が3回になった", ""], "submit": ["提出完了", "提出用ファイル（または文）を初めて作った", ""], "copilot": ["AIに相談", "Copilotへの相談文をコピーした", ""], "note": ["自己分析のプロ", "「自分で分析してみよう」に30文字以上書いた", ""], "life100": ["努力の100時間", "これまでの勉強時間の合計が100時間をこえた", "長い道のり…"], "friend": ["なかよし", "キャラクターを20回タップした", "ひみつ"]},
 lvNames:['ブルー','グリーン','オレンジ','レッド','パープル','ゴールド','レインボー'],lvUp:'レベルアップ！「{c}」になったよ。画面の色が変わったよ！',lvNow:'いまのレベル：{c}（★{n}）',lvNext:'あと {t} で「{c}」にレベルアップ！',lvNote:'画面の色は、いちばん新しい試験の勉強時間で変わります。友だちと見せ合ってみよう！',
 tLog:'勉強記録',gLog0:'勉強したら、日にちと時間を記録しよう。がんばりがグラフになるよ！',gLog:'ここまでで {t} 勉強したよ。この調子でいこう！',gLogStreak:'{n}日連続で勉強中！すごい、続けていこう！',logAdd:'勉強時間を記録する',logDate:'日にち',logSub:'教科',logMin:'勉強した時間',minUnit:'分',logSave:'記録する',logDone:'{t} を記録しました',logBad:'時間を分で入力してね（1〜1440）',hm:'{h}時間{m}分',h:'{h}時間',m:'{m}分',kStudyTot:'合計の勉強時間',kDays:'勉強した日',kStreak:'連続記録',kAvgDay:'1日の平均',dayN:'{n}日',badgeT:'がんばりバッジ',badgeNext:'あと {t} で次のバッジ！',badgeAll:'すべてのバッジを集めたよ！',badgeGet:'バッジ獲得！合計 {t} 達成！',dailyT:'毎日の勉強時間',dailyN:'色は教科を表しています（下の「教科ごとの勉強時間」と同じ色）。',subTimeT:'教科ごとの勉強時間',logListT:'記録の一覧',noLogs:'まだ記録がありません。',mStudy:'勉強 {t}',aTime:'いちばん長く勉強したのは{s}（{t}）。',aTimeLow:'勉強時間が少なく、目標に届かなかった教科：{l}。次は少し時間を増やしてみよう。',lStudy:'勉強時間：{t}',examTimeT:'試験ごとの勉強時間',iTimeUp:'前回の試験より、勉強時間が {t} 増えました。',iTimeDn:'前回の試験より、勉強時間が {t} 減りました。',cStudy:'勉強 {t}',delLogT:'この記録を削除しますか？',
 sep:'、',yr:'{y}年度',titles:{},short:{'1学期 期末考査':'1期末','2学期 期末考査':'2期末','学年末考査':'学年末'},
@@ -354,6 +373,7 @@ cp1:'あなたは高校生の学習アドバイザーです。以下は私の定
 lExam:'【試験】{x}',lTotal:'【合計】{t}点 / {m}点満点、目標達成 {a}/{w}教科',lBy:'【教科別】',lSubj:'■{n}（{m}点満点）',lLine:'目標：{t}／結果：{s}／平均：{a}',lPrev:'／前回：{p}点',lPlan:'勉強計画：',lGood:'良かった点：',lRef:'反省点：',none:'なし',lDexam:'【{x}】合計 {t}/{m}点',lDline:'・{n}（{m}点満点）：目標 {t}／結果 {s}／平均 {a}',lDref:'　反省：',unknown:'不明',lNotes:'【自分で気づいたこと】'
 },
 easy:{
+"achvT": "じっせき", "achS": "じょうけんを みたすと じっせきが ふえるよ。かくれた じっせきも さがそう！", "achBtnS": "{a}/{b} ゲット。かくれた じっせきも あるよ", "achUnlock": "じっせき ゲット！", "achHint": "ヒント：{h}", "achGot": "{d} に ゲット", "achMany": "じっせきを {n}こ ゲット！", "ach": {"first_log": ["はじめの いっぽ", "べんきょう 時間を はじめて きろく した", ""], "log_all1h": ["ぜんぶの きょうか", "1つの テストで、ぜんぶの きょうかを 1時間 いじょう べんきょう した", ""], "subj10h": ["ひとつに しゅうちゅう", "おなじ きょうかを ぜんぶで 10時間 いじょう べんきょう した", ""], "streak3": ["3日 つづいた", "3日 れんぞくで きろく した", ""], "streak7": ["1しゅうかん れんぞく", "7日 れんぞくで きろく した", ""], "streak14": ["つづける ちから", "14日 れんぞくで きろく した", "とにかく つづけて みよう…"], "day3h": ["しゅうちゅう デー", "1日に 3時間 いじょう べんきょう した", ""], "day5h": ["てつじん", "1日に 5時間 いじょう べんきょう した", "1日で たくさん…？"], "day5subj": ["なんでも できる", "1日に 5きょうか いじょう べんきょう した", "1日で いろいろな きょうかを…"], "weekend": ["しゅうまつも がんばる", "おなじ しゅうの 土よう日と 日よう日に べんきょう した", "やすみの 日も…？"], "morning": ["あさ かつ", "あさ 5時〜8時に きろく した", "はやおき すると…"], "plan_all": ["けいかくの 名人", "1つの テストで、ぜんぶの きょうかの もくひょうと けいかくを かいた", ""], "reflect_all": ["はんせいの 名人", "1つの テストで、ぜんぶの きょうかの よかった ことと はんせいを かいた", ""], "goal_one": ["はじめての たっせい", "もくひょう いじょうの 点を とった", ""], "goal_all": ["パーフェクト", "1つの テストで、ぜんぶの きょうかの もくひょうを たっせい した", "ぜんぶ そろうと…"], "avg_all": ["ぜんぶ へいきん いじょう", "1つの テストで、ぜんぶの きょうかが へいきん いじょう だった", "みんなより…？"], "comeback": ["だいぎゃくてん", "まえの テストより 20ポイント いじょう 上がった きょうかが ある", "まえの くやしさを…"], "full": ["まんてん！", "まんてんを とった きょうかが ある", "ひみつ"], "exams3": ["こつこつ きろく", "点数を 入れた テストが 3かいに なった", ""], "submit": ["ていしゅつ かんりょう", "はじめて ていしゅつようを つくった", ""], "copilot": ["AIに そうだん", "Copilotへの そうだんの 文を コピー した", ""], "note": ["自分で ぶんせき", "「自分で かんがえて みよう」に 30文字 いじょう かいた", ""], "life100": ["100時間の どりょく", "べんきょう 時間の ごうけいが 100時間を こえた", "ながい みち…"], "friend": ["なかよし", "キャラクターを 20かい タップ した", "ひみつ"]},
 lvNames:['ブルー','グリーン','オレンジ','レッド','パープル','ゴールド','レインボー'],lvUp:'レベル アップ！「{c}」に なったよ。がめんの 色が かわったよ！',lvNow:'いまの レベル：{c}（★{n}）',lvNext:'あと {t} で「{c}」に レベル アップ！',lvNote:'がめんの 色は、いちばん あたらしい テストの べんきょう 時間で かわります。ともだちと 見せあおう！',
 tLog:'べんきょう',gLog0:'べんきょう したら、日にちと 時間を かこう。グラフに なるよ！',gLog:'いままで {t} べんきょう したよ。その ちょうし！',gLogStreak:'{n}日 れんぞくで べんきょう！すごい！',logAdd:'べんきょうの 時間を かく',logDate:'日にち',logSub:'きょうか',logMin:'べんきょう した 時間',minUnit:'分',logSave:'きろく する',logDone:'{t} を きろく しました',logBad:'時間を 分で 入れてね（1〜1440）',hm:'{h}時間{m}分',h:'{h}時間',m:'{m}分',kStudyTot:'ごうけいの 時間',kDays:'べんきょう した 日',kStreak:'れんぞく',kAvgDay:'1日の へいきん',dayN:'{n}日',badgeT:'がんばり バッジ',badgeNext:'あと {t} で つぎの バッジ！',badgeAll:'バッジを ぜんぶ あつめたよ！',badgeGet:'バッジ ゲット！ごうけい {t}！',dailyT:'まいにちの べんきょう 時間',dailyN:'色は きょうかです（下と おなじ 色）。',subTimeT:'きょうかごとの 時間',logListT:'きろくの いちらん',noLogs:'まだ きろくが ありません。',mStudy:'べんきょう {t}',aTime:'いちばん ながく べんきょう したのは {s}（{t}）。',aTimeLow:'べんきょう 時間が すくなくて、もくひょうに とどかなかった きょうか：{l}。つぎは 時間を ふやそう。',examTimeT:'テストごとの べんきょう 時間',iTimeUp:'まえの テストより {t} おおく べんきょう しました。',iTimeDn:'まえの テストより べんきょう 時間が {t} へりました。',cStudy:'べんきょう {t}',delLogT:'この きろくを けしますか？',
 sep:'、',yr:'{y}ねんど',titles:{'1学期 期末考査':'1がっき きまつテスト','2学期 期末考査':'2がっき きまつテスト','学年末考査':'がくねんまつ テスト'},short:{'1学期 期末考査':'1がっき','2学期 期末考査':'2がっき','学年末考査':'がくねんまつ'},
@@ -384,6 +404,7 @@ clsFix:'クラスを「{c}」に なおしました',clsHint:'クラスは「1�
 cp1:'あなたは高校生の学習アドバイザーです。以下は私の定期試験の結果と振り返りです。日本語を勉強中なので、やさしい日本語（短い文、ひらがな多め）で、次のことを教えてください。\n1. 全体の傾向（強みと課題）\n2. 教科ごとのアドバイス\n3. 次の試験に向けた2週間の勉強計画の例\n4. 次回の目標点の提案',cpD:'あなたは高校生の学習アドバイザーです。以下は私のこれまでの定期試験の記録です。日本語を勉強中なので、やさしい日本語（短い文、ひらがな多め）で、次のことを教えてください。\n1. 全体の成績の傾向\n2. 得意な教科と苦手な教科、その理由\n3. くり返している反省点と、その対策\n4. 次の試験に向けた勉強の進め方',cpAns:''
 },
 en:{
+"achvT": "Achievements", "achS": "Meet the conditions to unlock achievements. Some are hidden, so try to find them!", "achBtnS": "{a}/{b} unlocked. Some are hidden", "achUnlock": "Achievement unlocked!", "achHint": "Hint: {h}", "achGot": "Unlocked {d}", "achMany": "{n} achievements unlocked!", "ach": {"first_log": ["First Step", "Logged study time for the first time", ""], "log_all1h": ["Full Coverage", "Studied every subject for 1 hour or more for one exam", ""], "subj10h": ["Laser Focus", "Studied one subject for 10 hours or more in total", ""], "streak3": ["Three-Day Streak", "Logged study 3 days in a row", ""], "streak7": ["Perfect Week", "Logged study 7 days in a row", ""], "streak14": ["Unstoppable", "Logged study 14 days in a row", "Just keep going…"], "day3h": ["Focus Day", "Studied 3 hours or more in one day", ""], "day5h": ["Iron Will", "Studied 5 hours or more in one day", "A lot in one day…?"], "day5subj": ["All-Rounder", "Studied 5 or more subjects in one day", "Many subjects in one day…"], "weekend": ["Weekend Warrior", "Studied on both Saturday and Sunday of the same weekend", "Even on days off…?"], "morning": ["Early Bird", "Logged study between 5 and 8 a.m.", "The early bird…"], "plan_all": ["Master Planner", "Wrote goals and plans for every subject in one exam", ""], "reflect_all": ["Reflection Pro", "Wrote what went well and what to improve for every subject in one exam", ""], "goal_one": ["First Goal", "Scored at or above your goal in a subject", ""], "goal_all": ["Perfect", "Met your goal in every subject in one exam", "When everything lines up…"], "avg_all": ["Above Average", "Scored at or above the average in every subject in one exam", "Better than everyone…?"], "comeback": ["Comeback", "Raised a subject's score rate by 20 points or more from the last exam", "Turn last time's frustration…"], "full": ["Full Marks!", "Got full marks in a subject", "Secret"], "exams3": ["Steady Record", "Entered scores for 3 exams", ""], "submit": ["Submitted", "Made your first submission", ""], "copilot": ["Asked AI", "Copied a message for Copilot", ""], "note": ["Self-Analyst", "Wrote 30 or more characters in \"Analyze it yourself\"", ""], "life100": ["100 Hours of Effort", "Your total study time passed 100 hours", "A long road…"], "friend": ["Best Friends", "Tapped the character 20 times", "Secret"]},
 lvNames:['Blue','Green','Orange','Red','Purple','Gold','Rainbow'],lvUp:'Level up! You reached "{c}". The screen color changed!',lvNow:'Current level: {c} (★{n})',lvNext:'{t} more to level up to "{c}"!',lvNote:'The screen color depends on your study time for your newest exam. Compare with your friends!',
 tLog:'Study',gLog0:'Log the date and time each time you study. Your effort will show up as a graph!',gLog:'You have studied {t} so far. Keep it up!',gLogStreak:'{n} days in a row! Amazing, keep going!',logAdd:'Log study time',logDate:'Date',logSub:'Subject',logMin:'Time studied',minUnit:'min',logSave:'Save',logDone:'Logged {t}',logBad:'Enter the time in minutes (1–1440)',hm:'{h}h {m}m',h:'{h}h',m:'{m}m',kStudyTot:'Total study time',kDays:'Days studied',kStreak:'Streak',kAvgDay:'Average per day',dayN:'{n} days',badgeT:'Effort badges',badgeNext:'{t} more to the next badge!',badgeAll:'You collected every badge!',badgeGet:'New badge! You reached {t} in total!',dailyT:'Study time each day',dailyN:'Colors show subjects (the same colors as "Study time by subject" below).',subTimeT:'Study time by subject',logListT:'All entries',noLogs:'No entries yet.',mStudy:'Studied {t}',aTime:'You studied {s} the longest ({t}).',aTimeLow:'Subjects with little study time where you missed your goal: {l}. Try spending a bit more time next time.',lStudy:'Study time: {t}',examTimeT:'Study time for each exam',iTimeUp:'You studied {t} more than for the previous exam.',iTimeDn:'You studied {t} less than for the previous exam.',cStudy:'Study {t}',delLogT:'Delete this entry?',
 sep:', ',yr:'{y}',titles:{'1学期 期末考査':'Term 1 Final Exam','2学期 期末考査':'Term 2 Final Exam','学年末考査':'End-of-Year Exam'},short:{'1学期 期末考査':'T1','2学期 期末考査':'T2','学年末考査':'Year end'},
@@ -415,6 +436,7 @@ cp1:'You are a study advisor for high school students. Below are my school exam 
 lExam:'[Exam] {x}',lTotal:'[Total] {t} / {m}, goals met in {a}/{w} subjects',lBy:'[By subject]',lSubj:'■ {n} (out of {m})',lLine:'Goal: {t} / Result: {s} / Average: {a}',lPrev:' / Last time: {p}',lPlan:'Study plan: ',lGood:'What went well: ',lRef:'What to improve: ',none:'none',lDexam:'[{x}] Total {t}/{m}',lDline:'- {n} (out of {m}): goal {t} / result {s} / average {a}',lDref:'  Reflection: ',unknown:'unknown',lNotes:'[What I noticed]'
 },
 zh:{
+"achvT": "成就", "achS": "满足条件就能解锁成就。还有隐藏成就，找找看吧！", "achBtnS": "已解锁 {a}/{b}，还有隐藏成就", "achUnlock": "成就解锁！", "achHint": "提示：{h}", "achGot": "{d} 解锁", "achMany": "解锁了{n}个成就！", "ach": {"first_log": ["第一步", "第一次记录学习时间", ""], "log_all1h": ["全科制霸", "在一次考试中，每个科目都学习了1小时以上", ""], "subj10h": ["专注一科", "同一科目累计学习10小时以上", ""], "streak3": ["坚持三天", "连续3天记录学习", ""], "streak7": ["全勤一周", "连续7天记录学习", ""], "streak14": ["坚持就是力量", "连续14天记录学习", "总之坚持下去…"], "day3h": ["专注日", "一天学习3小时以上", ""], "day5h": ["铁人", "一天学习5小时以上", "一天学很多…？"], "day5subj": ["全能选手", "一天学习了5个以上科目", "一天学很多科目…"], "weekend": ["周末战士", "同一个周末的周六和周日都学习了", "休息日也…？"], "morning": ["晨读达人", "在早上5点到8点之间记录学习", "早起的鸟儿…"], "plan_all": ["计划大师", "在一次考试中，为所有科目写了目标分数和学习计划", ""], "reflect_all": ["反思达人", "在一次考试中，为所有科目写了做得好的地方和需要改进的地方", ""], "goal_one": ["第一次达成目标", "有科目达到了目标分数", ""], "goal_all": ["完美", "在一次考试中，所有科目都达成了目标", "全部达成的话…"], "avg_all": ["全科超平均", "在一次考试中，所有科目都在平均分以上", "比大家…？"], "comeback": ["大逆转", "有科目的得分率比上次考试提高了20个百分点以上", "把上次的遗憾…"], "full": ["满分！", "有科目拿到了满分", "秘密"], "exams3": ["持续记录", "输入分数的考试达到3次", ""], "submit": ["提交完成", "第一次生成了提交内容", ""], "copilot": ["咨询AI", "复制了给Copilot的咨询文字", ""], "note": ["自我分析专家", "在\"自己分析一下\"中写了30个字以上", ""], "life100": ["努力的100小时", "累计学习时间超过100小时", "漫长的道路…"], "friend": ["好朋友", "点击角色20次", "秘密"]},
 lvNames:['蓝色','绿色','橙色','红色','紫色','金色','彩虹'],lvUp:'升级了！达到"{c}"。画面颜色变了！',lvNow:'当前等级：{c}（★{n}）',lvNext:'再学习{t}就能升级到"{c}"！',lvNote:'画面颜色根据最新一次考试的学习时间变化。和朋友比一比吧！',
 tLog:'学习',gLog0:'学习后记录日期和时间吧。你的努力会变成图表！',gLog:'到目前为止已经学习了{t}。继续保持！',gLogStreak:'已连续学习{n}天！太棒了，继续加油！',logAdd:'记录学习时间',logDate:'日期',logSub:'科目',logMin:'学习时间',minUnit:'分钟',logSave:'记录',logDone:'已记录{t}',logBad:'请用分钟输入时间（1～1440）',hm:'{h}小时{m}分钟',h:'{h}小时',m:'{m}分钟',kStudyTot:'学习总时间',kDays:'学习天数',kStreak:'连续记录',kAvgDay:'每天平均',dayN:'{n}天',badgeT:'努力徽章',badgeNext:'再学习{t}就能获得下一个徽章！',badgeAll:'所有徽章都收集到了！',badgeGet:'获得徽章！总计达到{t}！',dailyT:'每天的学习时间',dailyN:'颜色代表科目（与下面"各科学习时间"的颜色相同）。',subTimeT:'各科学习时间',logListT:'记录列表',noLogs:'还没有记录。',mStudy:'学习 {t}',aTime:'学习时间最长的是{s}（{t}）。',aTimeLow:'学习时间少且没达成目标的科目：{l}。下次试着多花一点时间吧。',lStudy:'学习时间：{t}',examTimeT:'每次考试的学习时间',iTimeUp:'比上次考试多学习了{t}。',iTimeDn:'比上次考试少学习了{t}。',cStudy:'学习 {t}',delLogT:'要删除这条记录吗？',
 sep:'、',yr:'{y}学年',titles:{'1学期 期末考査':'第一学期期末考试','2学期 期末考査':'第二学期期末考试','学年末考査':'学年末考试'},short:{'1学期 期末考査':'第1学期','2学期 期末考査':'第2学期','学年末考査':'学年末'},
@@ -446,6 +468,7 @@ cp1:'你是一名高中生的学习顾问。下面是我的定期考试成绩和
 lExam:'【考试】{x}',lTotal:'【总分】{t} / {m}分，达成目标 {a}/{w}科',lBy:'【各科】',lSubj:'■{n}（满分{m}分）',lLine:'目标：{t}／结果：{s}／平均：{a}',lPrev:'／上次：{p}分',lPlan:'学习计划：',lGood:'做得好的地方：',lRef:'需要改进的地方：',none:'无',lDexam:'【{x}】总分 {t}/{m}',lDline:'・{n}（满分{m}分）：目标 {t}／结果 {s}／平均 {a}',lDref:'　反思：',unknown:'不明',lNotes:'【我注意到的事】'
 },
 ko:{
+"achvT": "업적", "achS": "조건을 채우면 업적이 해제돼요. 숨겨진 업적도 있으니 찾아보자!", "achBtnS": "{a}/{b} 해제. 숨겨진 업적도 있어요", "achUnlock": "업적 해제!", "achHint": "힌트: {h}", "achGot": "{d} 해제", "achMany": "업적 {n}개 해제!", "ach": {"first_log": ["첫걸음", "처음으로 공부 시간을 기록했다", ""], "log_all1h": ["전 과목 정복", "한 시험에서 모든 과목을 1시간 이상 공부했다", ""], "subj10h": ["한 과목 집중", "같은 과목을 합계 10시간 이상 공부했다", ""], "streak3": ["작심삼일 졸업", "3일 연속으로 공부를 기록했다", ""], "streak7": ["일주일 개근", "7일 연속으로 공부를 기록했다", ""], "streak14": ["꾸준함이 힘", "14일 연속으로 공부를 기록했다", "일단 계속해 보자…"], "day3h": ["집중의 날", "하루에 3시간 이상 공부했다", ""], "day5h": ["철인", "하루에 5시간 이상 공부했다", "하루에 아주 많이…?"], "day5subj": ["올라운더", "하루에 5과목 이상 공부했다", "하루에 여러 과목을…"], "weekend": ["주말 전사", "같은 주말의 토요일과 일요일 모두 공부했다", "쉬는 날에도…?"], "morning": ["아침형 인간", "아침 5시~8시에 공부를 기록했다", "일찍 일어나는 새는…"], "plan_all": ["계획의 달인", "한 시험에서 모든 과목의 목표 점수와 공부 계획을 썼다", ""], "reflect_all": ["반성의 달인", "한 시험에서 모든 과목의 잘한 점과 반성할 점을 썼다", ""], "goal_one": ["첫 목표 달성", "목표 점수 이상을 받은 과목이 생겼다", ""], "goal_all": ["퍼펙트", "한 시험에서 모든 과목의 목표를 달성했다", "모두 갖춰지면…"], "avg_all": ["전 과목 평균 이상", "한 시험에서 모든 과목이 평균 이상이었다", "모두보다…?"], "comeback": ["대역전", "지난 시험보다 득점률이 20포인트 이상 오른 과목이 있다", "지난번의 아쉬움을…"], "full": ["만점!", "만점을 받은 과목이 있다", "비밀"], "exams3": ["꾸준한 기록", "점수를 입력한 시험이 3번이 됐다", ""], "submit": ["제출 완료", "처음으로 제출용을 만들었다", ""], "copilot": ["AI에게 상담", "Copilot 상담 글을 복사했다", ""], "note": ["자기 분석 전문가", "\"스스로 분석해 보자\"에 30자 이상 썼다", ""], "life100": ["노력의 100시간", "공부 시간 합계가 100시간을 넘었다", "긴 여정…"], "friend": ["단짝", "캐릭터를 20번 탭했다", "비밀"]},
 lvNames:['블루','그린','오렌지','레드','퍼플','골드','레인보우'],lvUp:'레벨 업! "{c}" 레벨이 됐어. 화면 색이 바뀌었어!',lvNow:'현재 레벨: {c}(★{n})',lvNext:'{t} 더 하면 "{c}"(으)로 레벨 업!',lvNote:'화면 색은 가장 최근 시험의 공부 시간에 따라 바뀌어요. 친구와 비교해 보자!',
 tLog:'공부',gLog0:'공부했으면 날짜와 시간을 기록하자. 노력이 그래프가 될 거야!',gLog:'지금까지 {t} 공부했어. 이대로 가자!',gLogStreak:'{n}일 연속 공부 중! 대단해, 계속 가 보자!',logAdd:'공부 시간 기록하기',logDate:'날짜',logSub:'과목',logMin:'공부한 시간',minUnit:'분',logSave:'기록하기',logDone:'{t} 기록했어요',logBad:'시간을 분 단위로 입력해 주세요(1~1440)',hm:'{h}시간 {m}분',h:'{h}시간',m:'{m}분',kStudyTot:'총 공부 시간',kDays:'공부한 날',kStreak:'연속 기록',kAvgDay:'하루 평균',dayN:'{n}일',badgeT:'노력 배지',badgeNext:'{t} 더 하면 다음 배지!',badgeAll:'모든 배지를 모았어!',badgeGet:'배지 획득! 총 {t} 달성!',dailyT:'매일의 공부 시간',dailyN:'색은 과목을 나타내요(아래 "과목별 공부 시간"과 같은 색).',subTimeT:'과목별 공부 시간',logListT:'기록 목록',noLogs:'아직 기록이 없어요.',mStudy:'공부 {t}',aTime:'가장 오래 공부한 과목은 {s}({t}).',aTimeLow:'공부 시간이 적고 목표에 못 미친 과목: {l}. 다음에는 시간을 조금 늘려 보자.',lStudy:'공부 시간: {t}',examTimeT:'시험별 공부 시간',iTimeUp:'지난 시험보다 공부 시간이 {t} 늘었어요.',iTimeDn:'지난 시험보다 공부 시간이 {t} 줄었어요.',cStudy:'공부 {t}',delLogT:'이 기록을 삭제할까요?',
 sep:', ',yr:'{y}학년도',titles:{'1学期 期末考査':'1학기 기말고사','2学期 期末考査':'2학기 기말고사','学年末考査':'학년말 고사'},short:{'1学期 期末考査':'1학기','2学期 期末考査':'2학기','学年末考査':'학년말'},
@@ -566,6 +589,7 @@ function vHome(){
   let h='';const l=sorted().reverse();
   h+=!S.profile.name?guide(tr('welcome'),'stand'):tipGuide();
   if(l.length)h+=`<button class="card dash-go" data-act="dash" type="button"><svg viewBox="0 0 48 48" width="52" height="52" aria-hidden="true" style="flex:none"><rect x="2" y="2" width="44" height="44" rx="12" fill="var(--card)" stroke="var(--ol)" stroke-width="3"/><path d="M10 34l9-10 7 6 12-14" fill="none" stroke="var(--blue)" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="38" cy="16" r="4" fill="var(--org)" stroke="var(--ol)" stroke-width="2"/></svg><span style="flex:1"><b>${tr('dashT')}</b><span style="font-size:14px">${tr('dashS')}</span></span><span style="font-size:24px;font-weight:800">›</span></button>`;
+  if(S.profile.name){const g_=ACH.filter(a=>(S.ach||{})[a.id]).length;h+=`<button class="card dash-go ach-go" data-act="ach" type="button">${TROPHY()}<span style="flex:1"><b>${tr('achvT')}</b><span id="achcnt" style="font-size:14px">${tr('achBtnS',{a:g_,b:ACH.length})}</span></span><span style="font-size:24px;font-weight:800">›</span></button>`}
   if(!S.profile.name)h+=`<div class="card"><h2 style="font-size:19px;margin-bottom:10px">${tr('yourInfo')}</h2>${langSelect()}${profileFields()}</div>`;
   h+=`<div class="row" style="justify-content:space-between;margin:4px 0 12px"><h2 class="sec" style="margin:0">${tr('records')}</h2><button class="btn pri" data-act="add" type="button">${tr('addExam')}</button></div>`;
   if(!l.length)h+=`<div class="card empty"><p><b>${tr('noExams')}</b></p><p class="note">${tr('noExamsN')}</p></div>`;
@@ -654,6 +678,68 @@ const LVC=['#2e5a91','#2f8a57','#d0661a','#c42f3a','#6b45b8','#a87900','linear-g
 const latestExam=()=>{const l=sorted();return l[l.length-1]||null};
 const lvOf=e=>e?BADGES.filter(b=>examMin(e)>=b).length:0;
 const curLevel=()=>lvOf(latestExam());
+const TROPHY=(c='#f3c623')=>`<svg viewBox="0 0 48 48" aria-hidden="true"><path d="M14 10H8a6 6 0 006 8M34 10h6a6 6 0 01-6 8" fill="none" stroke="var(--ol)" stroke-width="2.5"/><path d="M14 6h20v10a10 10 0 01-20 0z" fill="${c}" stroke="var(--ol)" stroke-width="2.5" stroke-linejoin="round"/><path d="M21 26h6v7h-6z" fill="${c}" stroke="var(--ol)" stroke-width="2.5"/><path d="M13 33h22v7H13z" fill="${c}" stroke="var(--ol)" stroke-width="2.5" stroke-linejoin="round"/></svg>`;
+const dow=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d).getDay()};
+const okG=s=>num(s.score)!=null&&num(s.target)!=null&&num(s.score)>=num(s.target);
+function achCtx(){
+  const L=[];S.exams.forEach(e=>logsOf(e).forEach(l=>L.push({...l,nm:(e.subjects.find(s=>s.id===l.sid)||{}).name||''})));
+  const day={},dsub={},nm={};L.forEach(l=>{day[l.date]=(day[l.date]||0)+l.min;(dsub[l.date]=dsub[l.date]||new Set()).add(l.nm);nm[l.nm]=(nm[l.nm]||0)+l.min});
+  const ds=Object.keys(day).sort();let best=0,run=0,pv=null;ds.forEach(d=>{run=pv&&addDays(pv,1)===d?run+1:1;best=Math.max(best,run);pv=d});
+  return{L,day,dsub,nm,ds,best,tot:L.reduce((a,l)=>a+l.min,0),E:S.exams,C:S.cnt||{}};
+}
+const all2=(e,f)=>e.subjects.length>=2&&e.subjects.every(f);
+const ACH=[
+ {id:'first_log',f:c=>c.L.length>0},
+ {id:'log_all1h',f:c=>c.E.some(e=>all2(e,s=>subMin(e,s.id)>=60))},
+ {id:'subj10h',f:c=>Object.values(c.nm).some(m=>m>=600)},
+ {id:'streak3',f:c=>c.best>=3},
+ {id:'streak7',f:c=>c.best>=7},
+ {id:'streak14',h:1,f:c=>c.best>=14},
+ {id:'day3h',f:c=>Object.values(c.day).some(m=>m>=180)},
+ {id:'day5h',h:1,f:c=>Object.values(c.day).some(m=>m>=300)},
+ {id:'day5subj',h:1,f:c=>Object.values(c.dsub).some(s=>s.size>=5)},
+ {id:'weekend',h:1,f:c=>c.ds.some(d=>dow(d)===6&&c.day[addDays(d,1)])},
+ {id:'morning',h:1,f:c=>c.L.some(l=>{if(!l.at)return false;const h=new Date(l.at).getHours();return h>=5&&h<8})},
+ {id:'plan_all',f:c=>c.E.some(e=>all2(e,s=>s.target!==''&&s.plan.trim()))},
+ {id:'reflect_all',f:c=>c.E.some(e=>all2(e,s=>s.good.trim()&&s.reflect.trim()))},
+ {id:'goal_one',f:c=>c.E.some(e=>e.subjects.some(okG))},
+ {id:'goal_all',h:1,f:c=>c.E.some(e=>all2(e,okG))},
+ {id:'avg_all',h:1,f:c=>c.E.some(e=>all2(e,s=>num(s.score)!=null&&num(s.avg)!=null&&num(s.score)>=num(s.avg)))},
+ {id:'comeback',h:1,f:c=>c.E.some(e=>stats(e).rows.some(x=>x.pr!=null&&x.sc!=null&&(x.sc-x.pr)/x.m*100>=20))},
+ {id:'full',h:1,f:c=>c.E.some(e=>e.subjects.some(s=>num(s.score)!=null&&num(s.score)>=mx(s)))},
+ {id:'exams3',f:c=>c.E.filter(e=>e.subjects.some(s=>s.score!=='')).length>=3},
+ {id:'submit',f:c=>c.E.some(e=>e.submittedAt)},
+ {id:'copilot',f:c=>(c.C.copilot||0)>0},
+ {id:'note',f:c=>Object.values(S.notes||{}).some(n=>String(n).trim().length>=30)},
+ {id:'life100',h:1,f:c=>c.tot>=6000},
+ {id:'friend',h:1,f:c=>(c.C.poke||0)>=20}
+];
+let achQ=[],achBusy=false,achTm;
+function checkAch(){
+  if(V.view==='teacher')return;S.ach=S.ach||{};let c;try{c=achCtx()}catch(e){return}
+  const nw=[];ACH.forEach(a=>{if(S.ach[a.id])return;let ok=false;try{ok=!!a.f(c)}catch(e){}if(ok){S.ach[a.id]=stamp();nw.push(a.id)}});
+  if(!nw.length)return;
+  try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+  if(nw.length>3)achQ.push({n:nw.length});else nw.forEach(id=>achQ.push({id}));
+  const ac=$('#achcnt');if(ac)ac.textContent=tr('achBtnS',{a:ACH.filter(a=>S.ach[a.id]).length,b:ACH.length});
+  showAch();
+}
+function showAch(){
+  if(achBusy||!achQ.length)return;achBusy=true;const it=achQ.shift(),el=$('#achpop'),A_=tr('ach');
+  el.innerHTML=`<div class="achc">${TROPHY()}<div><small>${tr('achUnlock')}</small><b>${it.n?esc(tr('achMany',{n:it.n})):esc(A_[it.id][0])}</b>${it.n?'':`<span>${esc(A_[it.id][1])}</span>`}</div></div>`;
+  el.classList.add('on');clearTimeout(achTm);achTm=setTimeout(hideAch,3800);
+}
+function hideAch(){const el=$('#achpop');if(!el.classList.contains('on'))return;el.classList.remove('on');clearTimeout(achTm);setTimeout(()=>{achBusy=false;showAch()},400)}
+function vAch(){
+  const A_=S.ach||{},T_=tr('ach'),got=ACH.filter(a=>A_[a.id]).length;
+  let h=`<button class="back" data-act="home" type="button">${tr('back')}</button><h2 style="font-size:clamp(24px,6vw,32px)">${tr('achvT')}</h2><p class="note">${tr('achS')}</p>`;
+  h+=`<div class="card"><div class="row" style="justify-content:space-between;margin-bottom:8px"><b style="font-size:20px">${got} / ${ACH.length}</b>${TROPHY().replace('<svg','<svg style="width:40px"')}</div><div class="bprog"><i style="width:${got/ACH.length*100}%"></i></div></div>`;
+  h+=`<div class="achg">${ACH.map(a=>{const [n,d,hn]=T_[a.id],on=!!A_[a.id];
+    if(on)return `<div class="achi on">${TROPHY()}<div><b>${esc(n)}</b><small>${esc(d)}</small><small style="margin-top:4px">${esc(tr('achGot',{d:String(A_[a.id]).slice(0,10)}))}</small></div></div>`;
+    if(a.h)return `<div class="achi off">${TROPHY('#cfd3da')}<div><b>？？？</b>${hn?`<small>${esc(tr('achHint',{h:hn}))}</small>`:''}</div></div>`;
+    return `<div class="achi off">${TROPHY('#cfd3da')}<div><b>${esc(n)}</b><small>${esc(d)}</small></div></div>`}).join('')}</div>`;
+  return h;
+}
 function logStats(e){
   const L=logsOf(e),tot=L.reduce((a,l)=>a+l.min,0),byDay={};
   L.forEach(l=>{(byDay[l.date]=byDay[l.date]||[]).push(l)});
@@ -734,6 +820,8 @@ function mergeIn(inc){
   S.exams=[...map.values()].filter(e=>!del.has(e.id));S.deleted=[...del];
   Object.entries(inc.sets||{}).forEach(([y,s])=>{const m=S.sets[y];if(!m||(s.updatedAt||0)>(m.updatedAt||0))S.sets[y]=s});
   ['cls','number','name'].forEach(k=>{if(!S.profile[k]&&inc.profile&&inc.profile[k])S.profile[k]=inc.profile[k]});
+  S.ach=S.ach||{};Object.entries(inc.ach||{}).forEach(([k,v])=>{if(!S.ach[k]||v<S.ach[k])S.ach[k]=v});
+  S.cnt=S.cnt||{};Object.entries(inc.cnt||{}).forEach(([k,v])=>{S.cnt[k]=Math.max(S.cnt[k]||0,v||0)});
   return{add,upd};
 }
 function submission(e){return JSON.stringify({app:APP,v:1,kind:'submission',submittedAt:new Date().toISOString(),profile:S.profile,exam:{year:e.year,title:e.title,grade:e.grade||'',subjects:e.subjects.map(({id,...r})=>r)}},null,1)}
@@ -921,12 +1009,14 @@ function mkLink(){
 function render(){
   setHeader();
   ro&&ro.disconnect();
-  main.innerHTML=V.view==='dash'?vDash():V.view==='exam'?vExam():V.view==='settings'?vSettings():V.view==='teacher'?vTeacher():vHome();
+  main.innerHTML=V.view==='ach'?vAch():V.view==='dash'?vDash():V.view==='exam'?vExam():V.view==='settings'?vSettings():V.view==='teacher'?vTeacher():vHome();
   charts();
+  checkAch();
 }
 function charts(){main.querySelectorAll('.chart').forEach(c=>{ro?ro.observe(c):drawChart(c)})}
 function go(view,extra){Object.assign(V,{view},extra||{});render();scrollTo(0,0)}
 
+$('#achpop').addEventListener('click',hideAch);
 $('#gear').addEventListener('click',()=>go(V.view==='home'?'settings':'home'));
 $('#langb').addEventListener('click',async()=>{const r=await modal({title:tr('langT'),ok:'OK',body:`<div style="display:grid;gap:8px">${LANGS.map(([k,n])=>`<label class="btn" style="justify-content:flex-start;gap:10px"><input type="radio" name="lg" value="${k}" ${LG()===k?'checked':''} style="width:auto;min-height:0"> ${n}</label>`).join('')}</div>`});if(r&&r.lg){S.lang=r.lg;save(true);render()}});
 
@@ -964,8 +1054,9 @@ main.addEventListener('click',async e=>{
   switch(a){
   case 'home':go(V.view==='teacher'?'home':'home');break;
   case 'dash':go('dash');break;
-  case 'dcop':copyText(dashCopilot(dashData().rows),tr('copDone'));break;
-  case 'poke':{const g=b.closest('.guide');if(!g)break;const tmp=document.createElement('div');
+  case 'ach':go('ach');break;
+  case 'dcop':S.cnt=S.cnt||{};S.cnt.copilot=(S.cnt.copilot||0)+1;save(true);copyText(dashCopilot(dashData().rows),tr('copDone'));break;
+  case 'poke':{S.cnt=S.cnt||{};S.cnt.poke=(S.cnt.poke||0)+1;save(true);const g=b.closest('.guide');if(!g)break;const tmp=document.createElement('div');
     if(g.classList.contains('tip'))tmp.innerHTML=tipGuide();
     else{const cur=[...g.classList].find(c=>c.startsWith('a-'));let na;do na='a-'+rnd(ANIMS);while(na===cur);g.classList.remove(cur);g.classList.add(na);break}
     g.replaceWith(tmp.firstElementChild);break;}
@@ -974,7 +1065,7 @@ main.addEventListener('click',async e=>{
   case 'lgq':{const i=$('#lg_min');i.value=String((num(z2h(i.value))||0)+Number(b.dataset.m));break;}
   case 'lgadd':{const m=num(z2h($('#lg_min').value)),d=$('#lg_date').value||today(),sid=$('#lg_sub').value;
     if(!m||m<1||m>1440){toast(tr('logBad'));$('#lg_min').focus();break}
-    const before=examMin(ex);ex.logs=ex.logs||[];ex.logs.push({id:uid(),date:d,sid,min:Math.round(m)});ex.updatedAt=Date.now();V.logDate=d;V.logSub=sid;save(true);
+    const before=examMin(ex);ex.logs=ex.logs||[];ex.logs.push({id:uid(),date:d,sid,min:Math.round(m),at:Date.now()});ex.updatedAt=Date.now();V.logDate=d;V.logSub=sid;save(true);
     const nb=BADGES.find(x=>before<x&&before+m>=x),up=nb&&latestExam()===ex;render();
     if(up){const hd=document.querySelector('header');hd.classList.remove('lvup');void hd.offsetWidth;hd.classList.add('lvup');toast(tr('lvUp',{c:tr('lvNames')[curLevel()]}))}else toast(nb?tr('badgeGet',{t:fmtMin(nb)}):tr('logDone',{t:fmtMin(m)}));break;}
   case 'lgdel':{if(!(await modal({title:tr('delLogT'),ok:tr('delOk'),danger:true})))break;ex.logs=(ex.logs||[]).filter(l=>l.id!==b.dataset.lid);ex.updatedAt=Date.now();save(true);render();
@@ -999,7 +1090,7 @@ main.addEventListener('click',async e=>{
     if(has&&!(await modal({title:tr('delSubT',{n:s.name||tr('noName')}),body:`<p class="note">${tr('delSubN')}</p>`,ok:tr('delOk'),danger:true})))break;
     l.splice(i,1);touch(b.dataset.scope);b.dataset.scope==='teacher'?saveT_():save();render();break;}
   case 'fromset':{const set=S.sets[ex.year];let n=0;set.subjects.forEach(s=>{if(!ex.subjects.some(x=>x.name.trim()===s.name.trim())){ex.subjects.push(newSub(s.name,s.max));n++}});ex.updatedAt=Date.now();save(true);toast(n?tr('addedN',{n}):tr('noneAdd'));render();break;}
-  case 'copilot':copyText(copilotText(ex),tr('copDone'));break;
+  case 'copilot':S.cnt=S.cnt||{};S.cnt.copilot=(S.cnt.copilot||0)+1;save(true);copyText(copilotText(ex),tr('copDone'));break;
   case 'subfile':if(await saveFile(subName(ex),subFileText(ex),'application/octet-stream')){ex.submittedAt=Date.now();save(true);render()}break;
   case 'subshare':if(await shareFile(subName(ex),subFileText(ex))){ex.submittedAt=Date.now();save(true);render()}break;
   case 'subcopy':if(await copyText(subText(ex),tr('subCopied'))){ex.submittedAt=Date.now();save(true);render()}break;
